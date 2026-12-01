@@ -1,0 +1,147 @@
+extends RefCounted
+## Art layer (White Kit design 16.9): assets, SVG cleaning rules, icon, theme table, settings file, Art.init, the
+## options panel, exact-group bloom and the backdrop behind the board.
+
+const BANNED := ["<filter", "filter=", "<use", "href=", "<text", "<style", "class=", "<image"]
+const TEST_FILE := "user://white_tally_test_settings.json"
+
+var _check: Callable
+var _node: Node
+
+
+func run(check: Callable, node: Node) -> void:
+	_check = check
+	_node = node
+	_assets()
+	_svg_rules()
+	_palette()
+	_settings()
+	_init_args()
+	_bloom()
+	_frame()
+	await _screen()
+
+
+func _assets() -> void:
+	for id in Art.ids():
+		Art.theme = id
+		for name in Art.THEMES[id].assets:
+			var path := "res://art/%s/%s.svg" % [id, name]
+			if not ResourceLoader.exists(path):
+				path = "res://art/shared/%s.svg" % name
+			var t: Variant = load(path) if ResourceLoader.exists(path) else null
+			var ok: bool = t is Texture2D and t.get_width() > 0 and t.get_height() > 0
+			ok = ok and t.get_width() <= 2048 and t.get_height() <= 2048
+			_check.call(ok, "asset %s/%s loads as a texture of at most 2048 px" % [id, name])
+			_check.call(Art.tex(name) == t, "Art.tex finds %s" % name)
+	Art.theme = Art.ids()[0]
+
+
+func _svg_files(dir: String, out: Array) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".svg"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_svg_files(dir.path_join(d), out)
+
+
+func _svg_rules() -> void:
+	var files: Array = ["res://icon.svg"]
+	_svg_files("res://art", files)
+	_check.call(files.size() > Art.THEMES[Art.ids()[0]].assets.size(), "art folder and icon are scanned")
+	for f in files:
+		var text := FileAccess.get_file_as_string(f)
+		var bad: Array = BANNED.filter(func(b: String) -> bool: return text.contains(b))
+		_check.call(text.begins_with("<svg") and bad.is_empty(), "%s keeps the cleaning rules %s" % [f, bad])
+	var icon := FileAccess.get_file_as_string("res://icon.svg")
+	_check.call(icon.contains('viewBox="0 0 128 128"'), "icon.svg has a 128x128 viewBox")
+
+
+func _palette() -> void:
+	var keys: Array = Art.THEMES[Art.ids()[0]].colors.keys()
+	for id in Art.ids():
+		var cols: Dictionary = Art.THEMES[id].colors
+		_check.call(keys.all(func(k: String) -> bool: return cols.has(k)), "theme %s has every colour key" % id)
+	for k in ["badge", "badge_text", "button", "button_text", "shadow", "side", "gloss"]:
+		_check.call(keys.has(k), "default theme defines %s" % k)
+
+
+func _settings() -> void:
+	var first := Art.ids()[0]
+	var defaults := {"theme": first, "numbers": false}
+	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}]:
+		_check.call(ArtSettings.sanitize(bad) == defaults, "settings: %s gives the defaults" % [bad])
+	var keep := ArtSettings.sanitize({"theme": first, "numbers": true, "k": 1})
+	_check.call(keep.theme == first and keep.numbers == true and keep.k == 1, "settings: valid values and unknown keys are kept")
+	_check.call(ArtSettings.write({"theme": first, "numbers": true, "k": 1}, TEST_FILE), "settings: write")
+	var back := ArtSettings.read(TEST_FILE)
+	_check.call(back.numbers == true and int(back.k) == 1, "settings: write and read round-trip")
+	var f := FileAccess.open(TEST_FILE, FileAccess.WRITE)
+	f.store_string("{broken")
+	f.close()
+	_check.call(ArtSettings.read(TEST_FILE) == defaults, "settings: damaged file gives the defaults")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_FILE))
+	_check.call(ArtSettings.read(TEST_FILE) == defaults, "settings: missing file gives the defaults")
+
+
+func _init_args() -> void:
+	var first := Art.ids()[0]
+	Art.init({"theme": first, "shot": "x"})
+	_check.call(Art.theme == first and Art.still and not Art.numbers, "Art.init: theme from args, still under --shot")
+	Art.init({"theme": "nope", "shot": "x", "numbers": "1"})
+	_check.call(Art.theme == first and Art.numbers, "Art.init: unknown theme gives the default, --numbers turns numbers on")
+	_check.call(Art.color("no_such_key") == Color.MAGENTA, "Art.color: missing key is magenta")
+	_check.call(Art.theme_name(first) != "" and Art.theme_name("nope") == Art.theme_name(first), "theme names resolve")
+	Art.numbers = false
+
+
+func _bloom() -> void:
+	var tiles := {Vector2i(0, 0): 3, Vector2i(1, 0): 3, Vector2i(2, 0): 3, Vector2i(3, 0): 2, Vector2i(3, 1): 2,
+		Vector2i(0, 1): 4, Vector2i(1, 2): 4}
+	var hot := TallyBoardView.exact_cells(tiles)
+	_check.call(hot.size() == 5 and hot.has(Vector2i(2, 0)) and hot.has(Vector2i(3, 1)), "bloom: exact groups of 3 and 2")
+	_check.call(not hot.has(Vector2i(0, 1)) and not hot.has(Vector2i(1, 2)), "bloom: short and diagonal 4s do not bloom")
+	tiles[Vector2i(0, 1)] = 3
+	_check.call(not TallyBoardView.exact_cells(tiles).has(Vector2i(0, 0)), "bloom: an overfull group does not bloom")
+
+
+func _frame() -> void:
+	var v := TallyBoardView.new()
+	v.size = Vector2(672, 760)
+	var b := preload("res://tests/rules_tests.gd").mk(["3..", "42.", "233"])
+	v.show_attempt(WhiteAttempt.new(b, WhiteAttempt.CountMode.FINAL_ONLY))
+	var lay := WhiteTileView.layout(v.size, 3, 3, v.fit)
+	var old := WhiteTileView.layout(v.size, 3, 3, 0.3)
+	var grid := Rect2(lay.origin, Vector2(3, 3) * float(lay.cell))
+	var fr := v.frame_rect()
+	_check.call(fr.encloses(grid) and Rect2(Vector2.ZERO, v.size).encloses(fr), "frame encloses the cells and fits the view")
+	_check.call(float(lay.cell) >= float(old.cell) * 0.85, "cells shrink by at most 15 % for the frame")
+	_check.call(v.board_color.a == 0.0 and v.grid_color.a == 0.0, "kit board and grid are hidden under the art")
+	v.free()
+
+
+func _screen() -> void:
+	var m: Node = load("res://ui/main.tscn").instantiate()
+	_node.add_child(m)
+	await _node.get_tree().process_frame
+	var bd: ArtBackdrop = m.backdrop
+	_check.call(bd != null and bd.get_parent() == m and bd.get_index() < m.margin.get_index(),
+			"backdrop exists and is behind the board view")
+	_check.call(bd.mouse_filter == Control.MOUSE_FILTER_IGNORE, "backdrop takes no input")
+	_check.call(m.options_btn.get_parent() == m.lang_btn.get_parent()
+			and m.options_btn.get_index() == m.lang_btn.get_index() + 1, "options button follows the language button")
+	_check.call(m.options_btn.text == WhiteText.t("options"), "options button text")
+	Art.still = true # no settings write from the test
+	var was := Art.numbers
+	m.options.open()
+	_check.call(m.options.visible and m.options.dimmer.visible
+			and m.options.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP, "options panel opens over a dimmer")
+	_check.call(not m.options.theme_btn.visible, "one theme: no theme button")
+	m.options.numbers_btn.pressed.emit()
+	_check.call(Art.numbers != was and m.options.numbers_btn.text == WhiteText.t("numbers_on" if Art.numbers else "numbers_off"),
+			"numbers option toggles")
+	m.options.numbers_btn.pressed.emit()
+	m.options.close()
+	_check.call(not m.options.visible and not m.options.dimmer.visible and Art.numbers == was, "options panel closes")
+	m.queue_free()
+	await _node.get_tree().process_frame
