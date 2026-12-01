@@ -99,7 +99,7 @@ func _web_tests(cfg: ConfigFile) -> void:
 	_check.call(cfg.get_value(w, "name") == "Web" and cfg.get_value(w, "export_path") == "build/web/index.html",
 			"web preset name and export path unchanged")
 	_check.call(cfg.get_value(w, "include_filter") == "*.json"
-			and cfg.get_value(w, "exclude_filter") == "tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*",
+			and cfg.get_value(w, "exclude_filter") == "tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*",
 			"web preset filters unchanged")
 	_check.call(cfg.get_value(o, "variant/thread_support") == false and cfg.get_value(o, "html/canvas_resize_policy") == 2
 			and cfg.get_value(o, "progressive_web_app/enabled") == false, "web preset options unchanged")

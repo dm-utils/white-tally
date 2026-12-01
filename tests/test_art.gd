@@ -71,20 +71,21 @@ func _palette() -> void:
 
 func _settings() -> void:
 	var first := Art.ids()[0]
-	var defaults := {"theme": first, "numbers": false}
-	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}]:
-		_check.call(ArtSettings.sanitize(bad) == defaults, "settings: %s gives the defaults" % [bad])
-	var keep := ArtSettings.sanitize({"theme": first, "numbers": true, "k": 1})
+	var ids := Art.ids()
+	var defaults := {"theme": first, "numbers": false, "motion": true}
+	for bad in [null, "x", [], {"theme": 3}, {"theme": "nope"}, {"numbers": "yes"}, {"motion": "x"}]:
+		_check.call(WhiteSettings.sanitize(bad, ids) == defaults, "settings: %s gives the defaults" % [bad])
+	var keep := WhiteSettings.sanitize({"theme": first, "numbers": true, "k": 1}, ids)
 	_check.call(keep.theme == first and keep.numbers == true and keep.k == 1, "settings: valid values and unknown keys are kept")
-	_check.call(ArtSettings.write({"theme": first, "numbers": true, "k": 1}, TEST_FILE), "settings: write")
-	var back := ArtSettings.read(TEST_FILE)
+	_check.call(WhiteSettings.write({"theme": first, "numbers": true, "k": 1}, ids, TEST_FILE), "settings: write")
+	var back := WhiteSettings.read(ids, TEST_FILE)
 	_check.call(back.numbers == true and int(back.k) == 1, "settings: write and read round-trip")
 	var f := FileAccess.open(TEST_FILE, FileAccess.WRITE)
 	f.store_string("{broken")
 	f.close()
-	_check.call(ArtSettings.read(TEST_FILE) == defaults, "settings: damaged file gives the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_FILE) == defaults, "settings: damaged file gives the defaults")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_FILE))
-	_check.call(ArtSettings.read(TEST_FILE) == defaults, "settings: missing file gives the defaults")
+	_check.call(WhiteSettings.read(ids, TEST_FILE) == defaults, "settings: missing file gives the defaults")
 
 
 func _init_args() -> void:
@@ -127,7 +128,7 @@ func _screen() -> void:
 	var m: Node = load("res://ui/main.tscn").instantiate()
 	_node.add_child(m)
 	await _node.get_tree().process_frame
-	var bd: ArtBackdrop = m.backdrop
+	var bd: ArtBackdrop = m.backdrop as ArtBackdrop
 	_check.call(bd != null and bd.get_parent() == m and bd.get_index() < m.margin.get_index(),
 			"backdrop exists and is behind the board view")
 	_check.call(bd.mouse_filter == Control.MOUSE_FILTER_IGNORE, "backdrop takes no input")
@@ -136,15 +137,17 @@ func _screen() -> void:
 	_check.call(m.options_btn.text == WhiteText.t("options"), "options button text")
 	Art.still = true # no settings write from the test
 	var was := Art.numbers
-	m.options.open()
-	_check.call(m.options.visible and m.options.dimmer.visible
-			and m.options.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP, "options panel opens over a dimmer")
-	_check.call(not m.options.theme_btn.visible, "one theme: no theme button")
-	m.options.numbers_btn.pressed.emit()
-	_check.call(Art.numbers != was and m.options.numbers_btn.text == WhiteText.t("numbers_on" if Art.numbers else "numbers_off"),
+	m.options_btn.pressed.emit()
+	var op: WhiteOptionsPanel = m.options
+	_check.call(op != null and op.get_parent() == m and op.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP,
+			"options panel opens over a dimmer")
+	_check.call(not op.theme_btn.visible, "one theme: no theme button")
+	op.numbers_btn.pressed.emit()
+	_check.call(Art.numbers != was and op.numbers_btn.text == WhiteText.t("numbers_on" if Art.numbers else "numbers_off"),
 			"numbers option toggles")
-	m.options.numbers_btn.pressed.emit()
-	m.options.close()
-	_check.call(not m.options.visible and not m.options.dimmer.visible and Art.numbers == was, "options panel closes")
+	op.numbers_btn.pressed.emit()
+	op.close_btn.pressed.emit()
+	await _node.get_tree().process_frame
+	_check.call(not is_instance_valid(op) and Art.numbers == was, "options panel closes")
 	m.queue_free()
 	await _node.get_tree().process_frame

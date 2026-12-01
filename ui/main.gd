@@ -5,8 +5,7 @@ extends WhiteDayScreen
 
 var best_btn: Button
 var options_btn: Button
-var options: ArtOptions
-var backdrop: ArtBackdrop
+var options: WhiteOptionsPanel ## null until first opened
 
 
 func _game_id() -> String:
@@ -79,32 +78,25 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = WhiteText.t("best_route"))
-	_art_setup()
+	options_btn = WhiteUi.button("", _open_options)
+	lang_btn.get_parent().add_child(options_btn)
+	view.resized.connect(backdrop.queue_redraw)
+	refreshed.connect(_on_art_refreshed)
 	return [best_btn]
 
 
 # --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
 
-## Theme from settings and debug args, backdrop behind the column, options button after the language button.
-func _art_setup() -> void:
+## Theme from settings and debug args; backdrop behind the column.
+func _make_backdrop() -> Control:
 	Art.init(_debug)
-	backdrop = ArtBackdrop.new()
-	backdrop.frame_rect = _frame_rect
-	backdrop.cup_rect = _cup_rect
-	add_child(backdrop)
-	move_child(backdrop, 1)
-	options = ArtOptions.new()
-	add_child(options.dimmer)
-	add_child(options)
-	options.changed.connect(_on_art_changed)
-	options_btn = WhiteUi.button("", options.open)
-	lang_btn.get_parent().add_child(options_btn)
-	view.resized.connect(backdrop.queue_redraw)
-	refreshed.connect(_on_art_refreshed)
-	_art_apply()
+	var bd := ArtBackdrop.new()
+	bd.frame_rect = _frame_rect
+	bd.cup_rect = _cup_rect
+	return bd
 
 
-func _art_apply() -> void:
+func _style_screen() -> void:
 	Art.style_label(title, "text")
 	Art.style_label(subtitle, "dim")
 	Art.style_label(counter, "text")
@@ -117,9 +109,21 @@ func _art_apply() -> void:
 		Art.style_button(b)
 
 
-func _on_art_changed() -> void:
-	_art_apply()
-	view.queue_redraw()
+func _open_options() -> void:
+	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers}
+	options = WhiteOptionsPanel.open(self, state, Art.colors(), Art.theme_name)
+	options.changed.connect(_on_option)
+
+
+func _on_option(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			Art.set_theme(str(value))
+		"numbers":
+			Art.set_numbers(bool(value))
+		"motion":
+			Art.set_motion(bool(value))
+	restyle()
 	backdrop.queue_redraw()
 
 

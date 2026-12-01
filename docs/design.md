@@ -6,7 +6,7 @@ This document describes the game as it must be built. Decisions with their trade
 terms are defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`.
 
 White Tally is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). The kit provides the Dutch calendar day
+`res://addons/potion/`, design in that repository's `docs/design.md`). The kit provides the Dutch calendar day
 (`WhiteDaily`), seed hash (`WhiteSeed`), PRNG (`WhiteRng`), puzzle loading (`WhitePuzzleStore`), the rules
 interface (`WhiteRules`), the attempt with two count modes (`WhiteAttempt`), saved progress (`WhiteProgress`),
 texts (`WhiteText`), share line and clock formatting (`WhiteFormat`), theme and shared screen (`WhiteTheme`,
@@ -647,7 +647,7 @@ leaderboard phase the server provides the daily seed or puzzle.
 
 ## 7. White Kit usage
 
-White Tally pins a tagged kit release (`v0.3.0`) as a submodule at `addons/white_kit`. Names below are the
+White Tally pins a tagged kit release (`v0.5.0`) as a submodule at `addons/potion`. Names below are the
 kit's (kit design sections in brackets). Items marked **[later]** are not used in phase 1.
 
 | # | Need | Kit part | How White Tally uses it |
@@ -908,7 +908,7 @@ Disabled buttons are below 4.5:1 by intent (WCAG exempts inactive controls). Web
   single-threaded) as artifact, debug screenshots from `tools/shots.txt` (artifact `shots`: three levels, selection, solved, phone safe
   area, desktop size; kit `tools/shots.sh`), Pages deploy on `develop`. The puzzles-left step only runs when
   `data/daily.json` exists, so it is inactive in phase 1.
-- Export preset `exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"`.
+- Export preset `exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"`.
 - On `develop` (not on pull requests) the Web build is published to GitHub Pages at
   https://play.white-tally.steefbeest.nl (custom domain: Pages setting plus a DNS record in the existing zone, as
   for White Shift; there is no CNAME file because the Pages source is the workflow).

@@ -75,14 +75,11 @@ func _cell_of(rect: Rect2) -> Vector2i:
 	return Vector2i(floori(q.x), grid_h - 1 - floori(q.y))
 
 
-func _draw() -> void:
-	if has_board():
-		var lay := layout(size, grid_w, grid_h, fit)
-		_cell = lay.cell
-		_o = lay.origin + _nudge_offset()
-		_hot = exact_cells(_resting_tiles())
-		_draw_frame(Rect2(_o, Vector2(grid_w, grid_h) * _cell), _cell)
-	super()
+func _draw_board(rect: Rect2, cell: float) -> void:
+	_cell = cell
+	_o = rect.position
+	_hot = exact_cells(_resting_tiles())
+	_draw_frame(rect, cell)
 
 
 ## Oak frame with facets and a deep shadow, sunken linen-grey floor with an inner shadow (top and left).
