@@ -2,7 +2,7 @@ extends RefCounted
 ## iOS export preset and app icons.
 
 const IosIcons := preload("res://tools/ios_icons.gd")
-const BG := Color("#1B1F26")
+const PlatformChecks := preload("res://addons/potion/tests/platform_checks.gd")
 const ICON_DIR := "res://export/ios/icons/"
 
 var _check: Callable
@@ -15,6 +15,7 @@ func run(check: Callable, _node: Node) -> void:
 	_preset_tests(cfg)
 	_web_tests(cfg)
 	_icon_tests()
+	PlatformChecks.boot(_check, Art.THEMES[Art.ids()[0]].colors.boot)
 
 
 func _presets(cfg: ConfigFile) -> Array[String]:
@@ -59,8 +60,6 @@ func _preset_tests(cfg: ConfigFile) -> void:
 	_check.call(not plist.contains("ITSAppUsesNonExemptEncryption"), "plist does not repeat the Godot-written encryption key")
 	_check.call(cfg.get_value(o, "privacy/tracking_enabled") == false, "tracking off")
 	_check.call(cfg.get_value(o, "storyboard/use_custom_bg_color") == true, "launch screen uses a custom colour")
-	var col: Color = cfg.get_value(o, "storyboard/custom_bg_color")
-	_check.call(_near(col, BG), "launch screen colour is #1B1F26")
 	var blank_ok := true
 	for key in ["storyboard/custom_image@2x", "storyboard/custom_image@3x"]:
 		var img := Image.load_from_file(str(cfg.get_value(o, key, "")))
@@ -99,30 +98,14 @@ func _web_tests(cfg: ConfigFile) -> void:
 	_check.call(cfg.get_value(w, "name") == "Web" and cfg.get_value(w, "export_path") == "build/web/index.html",
 			"web preset name and export path unchanged")
 	_check.call(cfg.get_value(w, "include_filter") == "*.json"
-			and cfg.get_value(w, "exclude_filter") == "tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*",
+			and cfg.get_value(w, "exclude_filter") == "tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*",
 			"web preset filters unchanged")
 	_check.call(cfg.get_value(o, "variant/thread_support") == false and cfg.get_value(o, "html/canvas_resize_policy") == 2
 			and cfg.get_value(o, "progressive_web_app/enabled") == false, "web preset options unchanged")
 
 
 func _icon_tests() -> void:
-	var all_ok := true
-	for n in IosIcons.SIZES:
-		var img := Image.load_from_file("%sicon_%d.png" % [ICON_DIR, n])
-		var ok := img != null and img.get_width() == n and img.get_height() == n
-		ok = ok and img.get_format() == Image.FORMAT_RGB8 and img.detect_alpha() == Image.ALPHA_NONE
-		if ok:
-			ok = _near(img.get_pixel(0, 0), BG) and _near(img.get_pixel(n - 1, n - 1), BG)
-		if not ok:
-			print("icon %d is not an opaque n x n square with #1B1F26 corners" % n)
-		all_ok = all_ok and ok
-	_check.call(all_ok, "every iOS icon exists, is n x n, opaque RGB8 and has #1B1F26 corners")
-	for n in [1024, 180, 120]:
-		var img := Image.load_from_file("%sicon_%d.png" % [ICON_DIR, n])
-		var want := IosIcons.render(n)
-		_check.call(img != null and img.get_data() == want.get_data(), "icon %d is up to date with icon.svg" % n)
-	var blank := Image.load_from_file(IosIcons.BLANK)
-	_check.call(blank != null and blank.get_data() == IosIcons.blank().get_data(), "blank launch image is up to date")
+	PlatformChecks.icons_ios(_check, IosIcons)
 
 
 func _fully_clear(img: Image) -> bool:
@@ -131,7 +114,3 @@ func _fully_clear(img: Image) -> bool:
 			if img.get_pixel(x, y).a > 0.0:
 				return false
 	return true
-
-
-func _near(a: Color, b: Color) -> bool:
-	return absf(a.r - b.r) <= 1.5 / 255.0 and absf(a.g - b.g) <= 1.5 / 255.0 and absf(a.b - b.b) <= 1.5 / 255.0
