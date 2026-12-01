@@ -881,8 +881,10 @@ The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit 
   cobalt. Font: kit font (no serif font in the project).
 - **Options** (`Opties`, after the language button): `Cijfers: aan/uit` shows the value as a numeral badge on every
   tile; off by default; stored in `user://settings.json`. Debug arguments `--theme=delft_blue` and `--numbers`.
-- **Icon:** candidate `art/delft_blue/icon_candidate.svg`; `icon.svg` and the iOS icons are unchanged until the icon
-  tool and tests are updated (follow-up).
+- **Icon:** `icon.svg` is the Delft blue icon (tulips on a glazed tile, opaque full square, 128 viewBox) with the
+  marker `<!-- foreground -->` before the three tulips (Potion design 16.7). Background: tile, corner arcs, ground line
+  and shadow. `tools/ios_icons.gd` renders it through `WhiteAppIcons` without a fill colour; the iOS icons are
+  regenerated and tested byte-equal.
 - **Not built:** steam animation of the cup (optional).
 
 Contrast (WCAG 2.2):

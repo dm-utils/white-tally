@@ -2,6 +2,7 @@ extends RefCounted
 ## iOS export preset and app icons.
 
 const IosIcons := preload("res://tools/ios_icons.gd")
+const PlatformChecks := preload("res://addons/potion/tests/platform_checks.gd")
 const BG := Color("#1B1F26")
 const ICON_DIR := "res://export/ios/icons/"
 
@@ -106,23 +107,7 @@ func _web_tests(cfg: ConfigFile) -> void:
 
 
 func _icon_tests() -> void:
-	var all_ok := true
-	for n in IosIcons.SIZES:
-		var img := Image.load_from_file("%sicon_%d.png" % [ICON_DIR, n])
-		var ok := img != null and img.get_width() == n and img.get_height() == n
-		ok = ok and img.get_format() == Image.FORMAT_RGB8 and img.detect_alpha() == Image.ALPHA_NONE
-		if ok:
-			ok = _near(img.get_pixel(0, 0), BG) and _near(img.get_pixel(n - 1, n - 1), BG)
-		if not ok:
-			print("icon %d is not an opaque n x n square with #1B1F26 corners" % n)
-		all_ok = all_ok and ok
-	_check.call(all_ok, "every iOS icon exists, is n x n, opaque RGB8 and has #1B1F26 corners")
-	for n in [1024, 180, 120]:
-		var img := Image.load_from_file("%sicon_%d.png" % [ICON_DIR, n])
-		var want := IosIcons.render(n)
-		_check.call(img != null and img.get_data() == want.get_data(), "icon %d is up to date with icon.svg" % n)
-	var blank := Image.load_from_file(IosIcons.BLANK)
-	_check.call(blank != null and blank.get_data() == IosIcons.blank().get_data(), "blank launch image is up to date")
+	PlatformChecks.icons_ios(_check, IosIcons)
 
 
 func _fully_clear(img: Image) -> bool:

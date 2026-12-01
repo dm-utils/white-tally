@@ -2,6 +2,7 @@ extends RefCounted
 ## Art layer (White Kit design 16.9): assets, SVG cleaning rules, icon, theme table, settings file, Art.init, the
 ## options panel, exact-group bloom and the backdrop behind the board.
 
+const AppIcons := preload("res://addons/potion/tools/app_icons.gd")
 const BANNED := ["<filter", "filter=", "<use", "href=", "<text", "<style", "class=", "<image"]
 const TEST_FILE := "user://white_tally_test_settings.json"
 
@@ -55,9 +56,11 @@ func _svg_rules() -> void:
 		_check.call(text.begins_with("<svg") and bad.is_empty(), "%s keeps the cleaning rules %s" % [f, bad])
 	var icon := FileAccess.get_file_as_string("res://icon.svg")
 	_check.call(icon.contains('viewBox="0 0 128 128"'), "icon.svg has a 128x128 viewBox")
-	var cand := FileAccess.get_file_as_string("res://art/delft_blue/icon_candidate.svg")
-	_check.call(cand.contains('viewBox="0 0 128 128"') and cand.contains('<rect width="1024" height="1024"'),
-			"icon candidate: 128x128 viewBox, opaque full square")
+	var layers: Dictionary = AppIcons.layers(icon)
+	_check.call(icon.count(AppIcons.MARKER) == 1 and not layers.is_empty(), "icon.svg has the foreground marker once")
+	_check.call(not layers.is_empty() and AppIcons.opaque(layers.background, 128),
+			"icon.svg background layer renders opaque at 128")
+	_check.call(not FileAccess.file_exists("res://art/delft_blue/icon_candidate.svg"), "no icon candidate left")
 
 
 func _palette() -> void:
