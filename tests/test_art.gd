@@ -55,6 +55,9 @@ func _svg_rules() -> void:
 		_check.call(text.begins_with("<svg") and bad.is_empty(), "%s keeps the cleaning rules %s" % [f, bad])
 	var icon := FileAccess.get_file_as_string("res://icon.svg")
 	_check.call(icon.contains('viewBox="0 0 128 128"'), "icon.svg has a 128x128 viewBox")
+	var cand := FileAccess.get_file_as_string("res://art/delft_blue/icon_candidate.svg")
+	_check.call(cand.contains('viewBox="0 0 128 128"') and cand.contains('<rect width="1024" height="1024"'),
+			"icon candidate: 128x128 viewBox, opaque full square")
 
 
 func _palette() -> void:
