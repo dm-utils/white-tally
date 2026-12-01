@@ -7,9 +7,11 @@ whole series (attempt, record, count mode, progress file, seed text, ...) are de
 
 | Term | Meaning |
 |---|---|
+| Art layer (`Art`, `ArtBackdrop`, `ArtOptions`, `ArtSettings`) | Theme, backdrop, options panel and settings file of the Delft blue look (design 10.9). |
 | Attempt (`WhiteAttempt`) | One player's go at one puzzle, from White Kit, with a `TallyBoard` as rules. |
 | Beam search (`TallySolver.beam`) | Fallback search that keeps the best few states per depth; used only when the exact search hits its budget. |
 | Best route | The stored solution (`path`), shown as an animation after solving. Prototype aid. |
+| Bloom | Look of the tiles of an exact group on screen just before and while they vanish: orange tulips, lifted tile (design 10.9). |
 | Board (`TallyBoard`) | Board size, start position and the rules (moves, settling, vanishing); implements `WhiteRules`. |
 | Breaking reverse move | The reverse move in an insertion step that turns the inserted exact group into a stable predecessor. |
 | Canonical move | The single spelling of a move: horizontal swap as `R` from the left cell, vertical swap as `U` from the lower cell, slide as `R` or `L` from the moving tile. |

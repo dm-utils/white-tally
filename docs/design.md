@@ -863,6 +863,44 @@ Deviations from the look of `v0.2.0`: none on 720x1280 (screenshots `same`); the
 by design because of the 720 px column. The clock in `--shot` mode is frozen by the kit (0.3.0); none of the seven
 scenarios shows a running clock.
 
+### 10.9 Art layer: Delft blue (#117)
+
+The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit design 16, ADR 0010). One theme,
+`delft_blue`; rules, input, timings and hit-testing are unchanged.
+
+- **Pieces:** a glazed white tile with corner ornaments and 2, 3 or 4 cobalt tulips; the tulip count is the value
+  (`art/delft_blue/piece_tile_<v>.svg`). Side face, cast shadow and a dark outline are drawn in code (`Art.draw_depth`).
+  Tiles of an exact group on screen (resting, just before and while they vanish) bloom: warm glaze, orange tulips
+  (`piece_tile_<v>_hot.svg`), orange glow, lifted with a deeper shadow (`TallyBoardView.exact_cells`).
+- **Joins** stay (10.1): a bar in glaze colour across the gap between same-valued neighbours.
+- **Board:** sunken grey-linen floor with an inner shadow, oak frame with a light top and a dark bottom facet and a
+  deep shadow; `fit` 0.6 (cells about 5 % smaller than with 0.3). Kit board and grid colours are transparent.
+- **Backdrop** (`ArtBackdrop`): dark table with planks and grain, a linen runner behind the frame, cup and saucer
+  (`deco_cup.svg`): in the title row on a phone, right of the column on a wide screen, left out when there is no room.
+- **Screen:** labels in cream on the table; buttons as glazed tiles with a cobalt edge, the selected level tab in
+  cobalt. Font: kit font (no serif font in the project).
+- **Options** (`Opties`, after the language button): `Cijfers: aan/uit` shows the value as a numeral badge on every
+  tile; off by default; stored in `user://settings.json`. Debug arguments `--theme=delft_blue` and `--numbers`.
+- **Icon:** candidate `art/delft_blue/icon_candidate.svg`; `icon.svg` and the iOS icons are unchanged until the icon
+  tool and tests are updated (follow-up).
+- **Not built:** steam animation of the cup (optional).
+
+Contrast (WCAG 2.2):
+
+| Pair | Ratio |
+|---|---|
+| Text `#F6EBD6` on table `#7A5230` (lightest) | 5.8:1 |
+| Dim text `#E8D3AE` on table `#7A5230` | 4.7:1 |
+| Button text `#1B3A6B` on button `#F7F9FC` | 10.7:1 |
+| Selected tab text `#FFFFFF` on `#1F4E9E` | 7.9:1 |
+| Tile outline `#4A5A74` against floor `#B7AE9C` | 3.2:1 |
+| Tulip outline `#1F4E9E` on glaze `#F4F7FA` | 7.4:1 |
+| Bloom tulip outline `#B5531A` on warm glaze `#FCE6CC` | 4.1:1 |
+| Badge text `#FFFFFF` on badge `#1F4E9E` | 7.9:1 |
+| Selection mark `#1F4E9E` against floor `#B7AE9C` | 3.6:1 |
+
+Disabled buttons are below 4.5:1 by intent (WCAG exempts inactive controls). Web `.pck`: 107 KB before, 454 KB after.
+
 ## 11. Build and deployment
 
 - `.github/workflows/ci.yml` copied from the kit template (kit 7.4): checkout with submodules, kit pin check,
