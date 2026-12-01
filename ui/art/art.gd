@@ -13,7 +13,7 @@ const THEMES := { # first key is the default
 			"shadow": Color(0, 0, 0, 0.28), "shadow_deep": Color(0, 0, 0, 0.45),
 			"side": Color("8C9DB5"), "side_hot": Color("C9783A"), "glow": Color("F08A2E"),
 			"gloss": Color(1, 1, 1, 0.7), "glaze": Color("F4F7FA"), "edge": Color("AEBBCB"), "mark": Color("1F4E9E"),
-			"text": Color("F6EBD6"), "dim": Color("D9BC92"), "accent": Color("F08A2E"),
+			"outline": Color("4A5A74"), "text": Color("F6EBD6"), "dim": Color("E8D3AE"), "accent": Color("F08A2E"),
 			"button": Color("F7F9FC"), "button_pressed": Color("1F4E9E"), "button_text": Color("1B3A6B"),
 			"button_pressed_text": Color("FFFFFF"), "button_edge": Color("1F4E9E"),
 			"badge": Color("1F4E9E"), "badge_text": Color("FFFFFF")},
@@ -115,6 +115,10 @@ static func draw_depth(ci: CanvasItem, rect: Rect2, radius: float, cell: float, 
 	var cast := Rect2(body.position + Vector2(0, dy), body.size)
 	_rrect(ci, cast.grow(body.size.x * 0.015), radius * 1.3, soft)
 	_rrect(ci, cast, radius, sh)
+	# dark outline: piece against the floor at least 3:1 (16.6)
+	var line := color("outline")
+	line.a *= alpha
+	_rrect(ci, body.grow(maxf(1.5, cell * 0.015)), radius + 1.5, line)
 	var side := color(side_key)
 	side.a *= alpha
 	_rrect(ci, Rect2(top.position + Vector2(0, t), top.size), radius, side)
