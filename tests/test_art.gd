@@ -68,7 +68,7 @@ func _palette() -> void:
 	for id in Art.ids():
 		var cols: Dictionary = Art.THEMES[id].colors
 		_check.call(keys.all(func(k: String) -> bool: return cols.has(k)), "theme %s has every colour key" % id)
-	for k in ["badge", "badge_text", "button", "button_text", "shadow", "side", "gloss"]:
+	for k in ["badge", "badge_text", "button", "button_text", "shadow", "side", "gloss", "boot", "panel"]:
 		_check.call(keys.has(k), "default theme defines %s" % k)
 
 

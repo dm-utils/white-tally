@@ -885,6 +885,9 @@ The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit 
   marker `<!-- foreground -->` before the three tulips (Potion design 16.7). Background: tile, corner arcs, ground line
   and shadow. `tools/ios_icons.gd` renders it through `WhiteAppIcons` without a fill colour; the iOS icons are
   regenerated and tested byte-equal.
+- **Boot colour:** colour key `boot` = table top `#7A5230`, the default theme's `bg_top` (the first screen is the table).
+  Equal in `project.godot` (splash and clear colour), the iOS launch colour and the Web head include (theme-color and
+  body background); tested through `WhitePlatformChecks.boot`.
 - **Not built:** steam animation of the cup (optional).
 
 Contrast (WCAG 2.2):

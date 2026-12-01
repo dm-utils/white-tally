@@ -16,7 +16,7 @@ const THEMES := { # first key is the default
 			"outline": Color("4A5A74"), "text": Color("F6EBD6"), "dim": Color("E8D3AE"), "accent": Color("F08A2E"),
 			"button": Color("F7F9FC"), "button_pressed": Color("1F4E9E"), "button_text": Color("1B3A6B"),
 			"button_pressed_text": Color("FFFFFF"), "button_edge": Color("1F4E9E"),
-			"badge": Color("1F4E9E"), "badge_text": Color("FFFFFF"), "panel": Color("EEE7D9")},
+			"badge": Color("1F4E9E"), "badge_text": Color("FFFFFF"), "panel": Color("EEE7D9"), "boot": Color("7A5230")},
 		"assets": ["piece_tile_2", "piece_tile_3", "piece_tile_4", "piece_tile_2_hot", "piece_tile_3_hot",
 			"piece_tile_4_hot", "deco_cup"]},
 }
