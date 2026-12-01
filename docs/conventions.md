@@ -84,6 +84,8 @@ timeout 300 godot --headless --path . res://addons/potion/tests/run_kit_tests.ts
 timeout 300 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=<N>
 ```
 
+- `bash tools/check.sh` (from Potion's `templates/check.sh`) runs the import, the kit tests and the game tests at the
+  thresholds of `ci.yml` and prints `check ok` or `check failed`.
 - `tests/run_tests.gd` extends `WhiteTestRunner`: tests run in `_run()`, results via `check(ok, what)`, output
   `tests: N passed, M failed`, exit code 1 on any failure or when fewer than `--min-checks` checks ran. CI uses the
   same `N` as the workflow's `--min-checks`; raise it when tests are added.
