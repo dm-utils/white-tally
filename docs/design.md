@@ -840,7 +840,7 @@ default texts.
 | `count_final` | Zetten in oplossing: %d | Moves in solution: %d |
 | `solved` | Leeg in %d zetten (par %d) · %s | Cleared in %d moves (par %d) · %s |
 | `perfect` | Precies par! | Exactly par! |
-| `hint` | Wissel of schuif stenen. Een groep verdwijnt als hij precies zo groot is als zijn getal. | Swap or slide tiles. A group vanishes when its size equals its number. |
+| `hint` | Wissel of schuif tegels. Een groep verdwijnt als hij precies zo groot is als het aantal tulpen op een tegel. | Swap or slide tiles. A group vanishes when its size equals the number of tulips on a tile. |
 | `dead_end` | Geen zet meer mogelijk. Neem terug of begin opnieuw. | No move left. Undo or restart. |
 | `best_route` | Beste route | Best route |
 | `share_line` | White Tally #%d · %s zetten (par %s) | White Tally #%d · %s moves (par %s) |
