@@ -110,7 +110,7 @@ func _style_screen() -> void:
 
 
 func _open_options() -> void:
-	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers}
+	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers, "motion": Art.motion}
 	options = WhiteOptionsPanel.open(self, state, Art.colors(), Art.theme_name)
 	options.changed.connect(_on_option)
 
@@ -125,6 +125,7 @@ func _on_option(key: String, value: Variant) -> void:
 			Art.set_motion(bool(value))
 	restyle()
 	backdrop.queue_redraw()
+	(backdrop as ArtBackdrop).steam.refresh()
 
 
 func _on_art_refreshed() -> void:

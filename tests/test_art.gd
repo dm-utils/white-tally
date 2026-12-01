@@ -20,6 +20,7 @@ func run(check: Callable, node: Node) -> void:
 	_init_args()
 	_bloom()
 	_frame()
+	_steam()
 	await _screen()
 
 
@@ -127,6 +128,48 @@ func _frame() -> void:
 	v.free()
 
 
+func _steam() -> void:
+	var still: Variant = ArtSteam.pose(0.0, 0)
+	_check.call(still.dy == 0.0 and absf(still.alpha - ArtSteam.ALPHA) < 0.0001, "steam: pose(0) is the still pose")
+	var all_still := true
+	var same := true
+	var inside := true
+	for i in ArtSteam.WISPS.size():
+		all_still = all_still and ArtSteam.pose(0.0, i) == still
+		for k in 40:
+			var tm := 0.37 + k * 0.29
+			var p: Dictionary = ArtSteam.pose(tm, i)
+			same = same and p == ArtSteam.pose(tm, i)
+			inside = inside and p.dy <= 0.0 and p.dy >= -ArtSteam.RISE and p.alpha >= 0.0 and p.alpha <= ArtSteam.ALPHA
+	_check.call(all_still, "steam: pose(0, i) is the same for every wisp")
+	_check.call(same, "steam: the same time gives the same pose")
+	_check.call(inside, "steam: rises at most 12 base units and never gets brighter than the still pose")
+	var rise: Dictionary = ArtSteam.pose(ArtSteam.PERIOD * 0.99, 0)
+	_check.call(rise.dy < -ArtSteam.RISE * 0.9 and rise.alpha < 0.02, "steam: a wisp is at its top and gone at the end of its cycle")
+	_check.call(ArtSteam.pose(0.0001, 0).alpha < 0.01, "steam: the loop restarts faded out")
+	var pts := ArtSteam.curve(ArtSteam.WISPS[0])
+	_check.call(pts.size() == 1 + 2 * ArtSteam.STEPS and pts[0] == ArtSteam.WISPS[0][0]
+			and pts[pts.size() - 1].is_equal_approx(ArtSteam.WISPS[0][4]), "steam: curve runs from start to end of the wisp")
+	Art.motion = true
+	Art.still = true
+	var fresh := ArtSteam.new()
+	_node.add_child(fresh)
+	_check.call(not fresh.is_processing(), "steam: a node added to the tree under --shot does not process")
+	fresh.queue_free()
+	var steam := ArtSteam.new()
+	_node.add_child(steam) # in the tree: the engine's own process switch must not win
+	for st in [[true, false, true], [true, true, false], [false, false, false]]:
+		Art.motion = st[0]
+		Art.still = st[1]
+		steam.t = 3.0
+		steam.refresh()
+		_check.call(steam.is_processing() == st[2] and (st[2] or steam.t == 0.0),
+				"steam: processes only with motion on and outside --shot (motion %s, still %s)" % [st[0], st[1]])
+	Art.motion = true
+	Art.still = false
+	steam.queue_free()
+
+
 func _screen() -> void:
 	var m: Node = load("res://ui/main.tscn").instantiate()
 	_node.add_child(m)
@@ -145,6 +188,13 @@ func _screen() -> void:
 	_check.call(op != null and op.get_parent() == m and op.dimmer.mouse_filter == Control.MOUSE_FILTER_STOP,
 			"options panel opens over a dimmer")
 	_check.call(not op.theme_btn.visible, "one theme: no theme button")
+	_check.call(op.motion_btn.visible, "motion row is in the panel")
+	var steam: ArtSteam = (m.backdrop as ArtBackdrop).steam
+	var motion_was := Art.motion
+	op.motion_btn.pressed.emit()
+	_check.call(Art.motion != motion_was and not steam.is_processing(), "motion option toggles; no steam under still")
+	op.motion_btn.pressed.emit()
+	_check.call(Art.motion == motion_was, "motion option toggles back")
 	op.numbers_btn.pressed.emit()
 	_check.call(Art.numbers != was and op.numbers_btn.text == WhiteText.t("numbers_on" if Art.numbers else "numbers_off"),
 			"numbers option toggles")

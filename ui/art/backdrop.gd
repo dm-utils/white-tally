@@ -11,6 +11,7 @@ const CUP_SIZE := Vector2(152, 147) ## deco_cup drawn at 0.8 of its file size
 
 var frame_rect := Callable() ## -> Rect2 in local coords, empty when no board
 var cup_rect := Callable() ## -> Rect2 in local coords, empty when there is no room
+var steam: ArtSteam
 
 
 func _init() -> void:
@@ -18,9 +19,14 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(queue_redraw)
+	steam = ArtSteam.new()
+	steam.cup_rect = func() -> Rect2: return cup_rect.call() if cup_rect.is_valid() else Rect2()
+	add_child(steam)
+	steam.refresh()
 
 
 func _draw() -> void:
+	steam.queue_redraw() # the cup may have moved
 	var s := size
 	var top := Art.color("bg_top")
 	var bottom := Art.color("bg_bottom")

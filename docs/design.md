@@ -879,8 +879,9 @@ The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit 
   (`deco_cup.svg`): in the title row on a phone, right of the column on a wide screen, left out when there is no room.
 - **Screen:** labels in cream on the table; buttons as glazed tiles with a cobalt edge, the selected level tab in
   cobalt. Font: kit font (no serif font in the project).
-- **Options** (`Opties`, after the language button): `Cijfers: aan/uit` shows the value as a numeral badge on every
-  tile; off by default; stored in `user://settings.json`. Debug arguments `--theme=delft_blue` and `--numbers`.
+- **Options** (`Opties`, after the language button, `WhiteOptionsPanel` of Potion): `Cijfers: aan/uit` shows the value
+  as a numeral badge on every tile; off by default. `Beweging: aan/uit` switches the steam (on by default). Stored in
+  `user://settings.json` (`WhiteSettings`). Debug arguments `--theme=delft_blue`, `--numbers` and `--no-motion`.
 - **Icon:** `icon.svg` is the Delft blue icon (tulips on a glazed tile, opaque full square, 128 viewBox) with the
   marker `<!-- foreground -->` before the three tulips (Potion design 16.7). Background: tile, corner arcs, ground line
   and shadow. `tools/ios_icons.gd` renders it through `WhiteAppIcons` without a fill colour; the iOS icons are
@@ -888,7 +889,15 @@ The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit 
 - **Boot colour:** colour key `boot` = table top `#7A5230`, the default theme's `bg_top` (the first screen is the table).
   Equal in `project.godot` (splash and clear colour), the iOS launch colour and the Web head include (theme-color and
   body background); tested through `WhitePlatformChecks.boot`.
-- **Not built:** steam animation of the cup (optional).
+- **Steam** (`ArtSteam`, child of the backdrop): two wisps above the cup, drawn in code (the steam is no longer part of
+  `deco_cup.svg`). `ArtSteam.pose(t, i)` is a pure function: a wisp rises 12 base units in 3 s while it fades, with a
+  short fade-in at the restart and a cycle offset of half a period for the second wisp; `pose(0, i)` is the still
+  pose, equal to the former static wisps. Only this node redraws per frame; it processes only with motion on and
+  outside `--shot` (and `--no-motion`). Nothing reads game state or a random source.
+- **Texts (Potion 16.14):** the table was read against rules 1 to 3. Only `hint` changed: "stenen" became "tegels"
+  (as the design names the pieces) and "zijn getal" became "het aantal tulpen op een tegel", because the tile shows
+  tulips and the numeral only appears with the numbers option; English follows ("the number of tulips on a tile").
+  `count`, `count_final`, `solved`, `dead_end` and the share line name no piece or colour and stay.
 
 Contrast (WCAG 2.2):
 
