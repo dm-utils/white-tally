@@ -1,9 +1,11 @@
 extends WhiteDayScreen
 ## White Tally screen: the kit day screen in practice mode with the tile board and the best route.
 ## Debug (screenshots, nothing saved): -- --shot=<png> --practice [--level=N] [--keys=RB1zLD1] [--lang=en] [--best]
-## [--sel=<cell index>] [--safe=l,t,r,b]
+## [--sel=<cell index>] [--safe=l,t,r,b] [--theme=<id>] [--numbers]
 
 var best_btn: Button
+var options_btn: Button
+var options: WhiteOptionsPanel ## null until first opened
 
 
 func _game_id() -> String:
@@ -76,7 +78,83 @@ func _view_update(a: WhiteAttempt) -> void:
 func _extra_buttons() -> Array[Button]:
 	best_btn = WhiteUi.button("", _show_best)
 	refreshed.connect(func() -> void: best_btn.text = WhiteText.t("best_route"))
+	options_btn = WhiteUi.button("", _open_options)
+	lang_btn.get_parent().add_child(options_btn)
+	view.resized.connect(backdrop.queue_redraw)
+	refreshed.connect(_on_art_refreshed)
 	return [best_btn]
+
+
+# --- art layer (kit design 16.2) ---------------------------------------------------------------------------------
+
+## Theme from settings and debug args; backdrop behind the column.
+func _make_backdrop() -> Control:
+	Art.init(_debug)
+	var bd := ArtBackdrop.new()
+	bd.frame_rect = _frame_rect
+	bd.cup_rect = _cup_rect
+	return bd
+
+
+func _style_screen() -> void:
+	Art.style_label(title, "text")
+	Art.style_label(subtitle, "dim")
+	Art.style_label(counter, "text")
+	Art.style_label(par_label, "dim")
+	Art.style_label(clock_label, "dim")
+	Art.style_label(message, "text")
+	var all: Array[Button] = [mode_btn, lang_btn, options_btn, undo_btn, restart_btn, share_btn, next_btn, best_btn]
+	all.append_array(tabs)
+	for b in all:
+		Art.style_button(b)
+
+
+func _open_options() -> void:
+	var state := {"themes": Art.ids(), "theme": Art.theme, "numbers": Art.numbers, "motion": Art.motion}
+	options = WhiteOptionsPanel.open(self, state, Art.colors(), Art.theme_name)
+	options.changed.connect(_on_option)
+
+
+func _on_option(key: String, value: Variant) -> void:
+	match key:
+		"theme":
+			Art.set_theme(str(value))
+		"numbers":
+			Art.set_numbers(bool(value))
+		"motion":
+			Art.set_motion(bool(value))
+	restyle()
+	backdrop.queue_redraw()
+	(backdrop as ArtBackdrop).steam.refresh()
+
+
+func _on_art_refreshed() -> void:
+	options_btn.text = WhiteText.t("options")
+	backdrop.queue_redraw()
+
+
+func _frame_rect() -> Rect2:
+	var r: Rect2 = view.frame_rect()
+	if not r.has_area():
+		return r
+	return Rect2(r.position + view.global_position - backdrop.global_position, r.size)
+
+
+## Cup beside the column when there is room (wide screens), else in the title row between title and buttons.
+func _cup_rect() -> Rect2:
+	var at := backdrop.global_position
+	var sz := ArtBackdrop.CUP_SIZE
+	var col := view.get_global_rect()
+	var right := backdrop.size.x - (col.end.x - at.x)
+	var fr := _frame_rect()
+	if right >= sz.x + 48.0 and fr.has_area():
+		return Rect2(Vector2(col.end.x - at.x + (right - sz.x) / 2.0, fr.position.y), sz)
+	var small := sz * 0.82
+	var x_end := lang_btn.global_position.x - at.x - 12.0
+	var x_title := title.global_position.x - at.x + title.get_minimum_size().x + 12.0
+	if x_end - small.x < x_title:
+		return Rect2()
+	return Rect2(Vector2(x_end - small.x, title.global_position.y - at.y - 18.0), small)
 
 
 func _hint_text() -> String:

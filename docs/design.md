@@ -6,7 +6,7 @@ This document describes the game as it must be built. Decisions with their trade
 terms are defined in `docs/glossary.md`; code and test rules are in `docs/conventions.md`.
 
 White Tally is built on the shared base White Kit (`dm-utils/white-kit`, installed as a git submodule at
-`res://addons/white_kit/`, design in that repository's `docs/design.md`). The kit provides the Dutch calendar day
+`res://addons/potion/`, design in that repository's `docs/design.md`). The kit provides the Dutch calendar day
 (`WhiteDaily`), seed hash (`WhiteSeed`), PRNG (`WhiteRng`), puzzle loading (`WhitePuzzleStore`), the rules
 interface (`WhiteRules`), the attempt with two count modes (`WhiteAttempt`), saved progress (`WhiteProgress`),
 texts (`WhiteText`), share line and clock formatting (`WhiteFormat`), theme and shared screen (`WhiteTheme`,
@@ -647,7 +647,7 @@ leaderboard phase the server provides the daily seed or puzzle.
 
 ## 7. White Kit usage
 
-White Tally pins a tagged kit release (`v0.3.0`) as a submodule at `addons/white_kit`. Names below are the
+White Tally pins a tagged kit release (`v0.5.0`) as a submodule at `addons/potion`. Names below are the
 kit's (kit design sections in brackets). Items marked **[later]** are not used in phase 1.
 
 | # | Need | Kit part | How White Tally uses it |
@@ -840,7 +840,7 @@ default texts.
 | `count_final` | Zetten in oplossing: %d | Moves in solution: %d |
 | `solved` | Leeg in %d zetten (par %d) · %s | Cleared in %d moves (par %d) · %s |
 | `perfect` | Precies par! | Exactly par! |
-| `hint` | Wissel of schuif stenen. Een groep verdwijnt als hij precies zo groot is als zijn getal. | Swap or slide tiles. A group vanishes when its size equals its number. |
+| `hint` | Wissel of schuif tegels. Een groep verdwijnt als hij precies zo groot is als het aantal tulpen op een tegel. | Swap or slide tiles. A group vanishes when its size equals the number of tulips on a tile. |
 | `dead_end` | Geen zet meer mogelijk. Neem terug of begin opnieuw. | No move left. Undo or restart. |
 | `best_route` | Beste route | Best route |
 | `share_line` | White Tally #%d · %s zetten (par %s) | White Tally #%d · %s moves (par %s) |
@@ -863,6 +863,58 @@ Deviations from the look of `v0.2.0`: none on 720x1280 (screenshots `same`); the
 by design because of the 720 px column. The clock in `--shot` mode is frozen by the kit (0.3.0); none of the seven
 scenarios shows a running clock.
 
+### 10.9 Art layer: Delft blue (#117)
+
+The look of 10.1 is replaced by the Delft blue design chosen in #116 (White Kit design 16, ADR 0010). One theme,
+`delft_blue`; rules, input, timings and hit-testing are unchanged.
+
+- **Pieces:** a glazed white tile with corner ornaments and 2, 3 or 4 cobalt tulips; the tulip count is the value
+  (`art/delft_blue/piece_tile_<v>.svg`). Side face, cast shadow and a dark outline are drawn in code (`Art.draw_depth`).
+  Tiles of an exact group on screen (resting, just before and while they vanish) bloom: warm glaze, orange tulips
+  (`piece_tile_<v>_hot.svg`), orange glow, lifted with a deeper shadow (`TallyBoardView.exact_cells`).
+- **Joins** stay (10.1): a bar in glaze colour across the gap between same-valued neighbours.
+- **Board:** sunken grey-linen floor with an inner shadow, oak frame with a light top and a dark bottom facet and a
+  deep shadow; `fit` 0.6 (cells about 5 % smaller than with 0.3). Kit board and grid colours are transparent.
+- **Backdrop** (`ArtBackdrop`): dark table with planks and grain, a linen runner behind the frame, cup and saucer
+  (`deco_cup.svg`): in the title row on a phone, right of the column on a wide screen, left out when there is no room.
+- **Screen:** labels in cream on the table; buttons as glazed tiles with a cobalt edge, the selected level tab in
+  cobalt. Font: kit font (no serif font in the project).
+- **Options** (`Opties`, after the language button, `WhiteOptionsPanel` of Potion): `Cijfers: aan/uit` shows the value
+  as a numeral badge on every tile; off by default. `Beweging: aan/uit` switches the steam (on by default). Stored in
+  `user://settings.json` (`WhiteSettings`). Debug arguments `--theme=delft_blue`, `--numbers` and `--no-motion`.
+- **Icon:** `icon.svg` is the Delft blue icon (tulips on a glazed tile, opaque full square, 128 viewBox) with the
+  marker `<!-- foreground -->` before the three tulips (Potion design 16.7). Background: tile, corner arcs, ground line
+  and shadow. `tools/ios_icons.gd` renders it through `WhiteAppIcons` without a fill colour; the iOS icons are
+  regenerated and tested byte-equal.
+- **Boot colour:** colour key `boot` = table top `#7A5230`, the default theme's `bg_top` (the first screen is the table).
+  Equal in `project.godot` (splash and clear colour), the iOS launch colour and the Web head include (theme-color and
+  body background); tested through `WhitePlatformChecks.boot`.
+- **Steam** (`ArtSteam`, child of the backdrop): two wisps above the cup, drawn in code (the steam is no longer part of
+  `deco_cup.svg`). `ArtSteam.pose(t, i)` is a pure function: a wisp rises 12 base units in 3 s while it fades, with a
+  short fade-in at the restart and a cycle offset of half a period for the second wisp; `pose(0, i)` is the still
+  pose, equal to the former static wisps. Only this node redraws per frame; it processes only with motion on and
+  outside `--shot` (and `--no-motion`). Nothing reads game state or a random source.
+- **Texts (Potion 16.14):** the table was read against rules 1 to 3. Only `hint` changed: "stenen" became "tegels"
+  (as the design names the pieces) and "zijn getal" became "het aantal tulpen op een tegel", because the tile shows
+  tulips and the numeral only appears with the numbers option; English follows ("the number of tulips on a tile").
+  `count`, `count_final`, `solved`, `dead_end` and the share line name no piece or colour and stay.
+
+Contrast (WCAG 2.2):
+
+| Pair | Ratio |
+|---|---|
+| Text `#F6EBD6` on table `#7A5230` (lightest) | 5.8:1 |
+| Dim text `#E8D3AE` on table `#7A5230` | 4.7:1 |
+| Button text `#1B3A6B` on button `#F7F9FC` | 10.7:1 |
+| Selected tab text `#FFFFFF` on `#1F4E9E` | 7.9:1 |
+| Tile outline `#4A5A74` against floor `#B7AE9C` | 3.2:1 |
+| Tulip outline `#1F4E9E` on glaze `#F4F7FA` | 7.4:1 |
+| Bloom tulip outline `#B5531A` on warm glaze `#FCE6CC` | 4.1:1 |
+| Badge text `#FFFFFF` on badge `#1F4E9E` | 7.9:1 |
+| Selection mark `#1F4E9E` against floor `#B7AE9C` | 3.6:1 |
+
+Disabled buttons are below 4.5:1 by intent (WCAG exempts inactive controls). Web `.pck`: 107 KB before, 454 KB after.
+
 ## 11. Build and deployment
 
 - `.github/workflows/ci.yml` copied from the kit template (kit 7.4): checkout with submodules, kit pin check,
@@ -870,7 +922,7 @@ scenarios shows a running clock.
   single-threaded) as artifact, debug screenshots from `tools/shots.txt` (artifact `shots`: three levels, selection, solved, phone safe
   area, desktop size; kit `tools/shots.sh`), Pages deploy on `develop`. The puzzles-left step only runs when
   `data/daily.json` exists, so it is inactive in phase 1.
-- Export preset `exclude_filter="tests/*,tools/*,addons/white_kit/tests/*,addons/white_kit/tools/*"`.
+- Export preset `exclude_filter="tests/*,tools/*,addons/potion/tests/*,addons/potion/tools/*"`.
 - On `develop` (not on pull requests) the Web build is published to GitHub Pages at
   https://play.white-tally.steefbeest.nl (custom domain: Pages setting plus a DNS record in the existing zone, as
   for White Shift; there is no CNAME file because the Pages source is the workflow).

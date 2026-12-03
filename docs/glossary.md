@@ -2,14 +2,16 @@
 
 Terms used in the code, the design (`docs/design.md`) and the ADRs. Code names in brackets. Terms shared by the
 whole series (attempt, record, count mode, progress file, seed text, ...) are defined in White Kit's glossary
-(`addons/white_kit/docs/glossary.md`); they are repeated here only where White Tally adds something. Terms marked
+(`addons/potion/docs/glossary.md`); they are repeated here only where White Tally adds something. Terms marked
 [later] belong to phases after phase 1.
 
 | Term | Meaning |
 |---|---|
+| Art layer (`Art`, `ArtBackdrop`) | Theme and backdrop of the Delft blue look (design 10.9); settings file and options panel come from Potion (`WhiteSettings`, `WhiteOptionsPanel`). |
 | Attempt (`WhiteAttempt`) | One player's go at one puzzle, from White Kit, with a `TallyBoard` as rules. |
 | Beam search (`TallySolver.beam`) | Fallback search that keeps the best few states per depth; used only when the exact search hits its budget. |
 | Best route | The stored solution (`path`), shown as an animation after solving. Prototype aid. |
+| Bloom | Look of the tiles of an exact group on screen just before and while they vanish: orange tulips, lifted tile (design 10.9). |
 | Board (`TallyBoard`) | Board size, start position and the rules (moves, settling, vanishing); implements `WhiteRules`. |
 | Breaking reverse move | The reverse move in an insertion step that turns the inserted exact group into a stable predecessor. |
 | Canonical move | The single spelling of a move: horizontal swap as `R` from the left cell, vertical swap as `U` from the lower cell, slide as `R` or `L` from the moving tile. |
@@ -62,4 +64,4 @@ whole series (attempt, record, count mode, progress file, seed text, ...) are de
 | Trial | The measurement run (`tools/measure.gd`): light in phase 1 (enough playable puzzles per level), [later] full with gates before date binding. |
 | Upper bound (`upper`, `U`) | Number of reverse steps the generator used; the length of a known solution and a maximum for par. |
 | Wave | One round of removing all exact groups at the same time. |
-| White Kit | The shared base of the White puzzle games, a submodule at `addons/white_kit`. |
+| White Kit | The shared base of the White puzzle games, a submodule at `addons/potion`. |

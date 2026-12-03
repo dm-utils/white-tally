@@ -19,7 +19,7 @@ permissions:
 
 env:
   GODOT_VERSION: "4.7.2" # editor settings file name of the Android debug step
-  MIN_CHECKS: "306" # the number of checks of the game's own tests, so skipped tests fail the build
+  MIN_CHECKS: "391" # the number of checks of the game's own tests, so skipped tests fail the build
 
 jobs:
   build:
@@ -32,20 +32,20 @@ jobs:
 
       - name: Kit pin (the submodule must be exactly the release tag)
         run: |
-          v=$(cat addons/white_kit/VERSION)
-          git -C addons/white_kit fetch --depth=1 origin "refs/tags/v$v:refs/tags/v$v"
-          tagged=$(git -C addons/white_kit rev-parse "v$v^{commit}")
-          head=$(git -C addons/white_kit rev-parse HEAD)
-          if [ "$tagged" != "$head" ]; then echo "::error::addons/white_kit is not at tag v$v"; exit 1; fi
-          echo "White Kit v$v" >> "$GITHUB_STEP_SUMMARY"
+          v=$(cat addons/potion/VERSION)
+          git -C addons/potion fetch --depth=1 origin "refs/tags/v$v:refs/tags/v$v"
+          tagged=$(git -C addons/potion rev-parse "v$v^{commit}")
+          head=$(git -C addons/potion rev-parse HEAD)
+          if [ "$tagged" != "$head" ]; then echo "::error::addons/potion is not at tag v$v"; exit 1; fi
+          echo "Potion v$v" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: ./addons/white_kit/ci/setup-godot
+      - uses: ./addons/potion/ci/setup-godot
 
       - name: Import project
         run: timeout 600 godot --headless --path . --import
 
       - name: Kit tests
-        run: timeout 300 godot --headless --path . res://addons/white_kit/tests/run_kit_tests.tscn -- --min-checks=764
+        run: timeout 300 godot --headless --path . res://addons/potion/tests/run_kit_tests.tscn -- --min-checks=1167
 
       - name: Game tests
         run: timeout 300 godot --headless --path . res://tests/run_tests.tscn -- --min-checks=${{ env.MIN_CHECKS }}
@@ -61,7 +61,7 @@ jobs:
         if: hashFiles('tools/shots.txt') != ''
         run: |
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
-          addons/white_kit/tools/shots.sh run . tools/shots.txt build/shots
+          addons/potion/tools/shots.sh run . tools/shots.txt build/shots
 
       - uses: actions/upload-artifact@v7
         if: always() && hashFiles('tools/shots.txt') != ''
@@ -104,6 +104,7 @@ jobs:
             -e 's/^(package\/name="[^"]+)"$/\1 test"/' \
             -e 's/^gradle_build\/use_gradle_build=true$/gradle_build\/use_gradle_build=false/' \
             -e 's/^gradle_build\/export_format=1$/gradle_build\/export_format=0/' \
+            -e 's/^gradle_build\/target_sdk="[^"]*"$/gradle_build\/target_sdk=""/' \
             -e 's/^package\/signed=false$/package\/signed=true/' "$p"
           sudo update-alternatives --set java /usr/lib/jvm/temurin-17-jdk-amd64/bin/java || true
           export JAVA_HOME=${JAVA_HOME_17_X64}
@@ -127,7 +128,9 @@ jobs:
           aapt2="$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -n1)aapt2"
           got=$("$aapt2" dump packagename "$apk")
           [ "$got" = "$pkg.debug" ] || { echo "::error::APK package is $got, expected $pkg.debug"; exit 1; }
-          "$aapt2" dump badging "$apk" | grep -qF "application-label:'$label test'" \
+          # no pipe into grep -q: SIGPIPE + pipefail fails a matching label
+          badging=$("$aapt2" dump badging "$apk")
+          grep -qF "application-label:'$label test'" <<< "$badging" \
             || { echo "::error::APK label is not '$label test'"; exit 1; }
           echo "Android test app: $pkg.debug ($label test)" >> "$GITHUB_STEP_SUMMARY"
           ls -la build/android

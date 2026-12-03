@@ -2,13 +2,12 @@ extends RefCounted
 ## Android export preset and launcher icons.
 
 const AndroidIcons := preload("res://tools/android_icons.gd")
+const Checks := preload("res://addons/potion/tests/platform_checks.gd")
 const PACKAGE := "nl.steefbeest.whitetally"
 const LABEL := "White Tally"
 const AAB := "build/android/white-tally.aab"
 const ICON_DIR := "res://export/android/icons/"
 const PORTRAIT := 1
-# 66 dp safe circle on the 108 dp canvas of 432 px
-const SAFE_RADIUS := 132.0
 
 var _check: Callable
 
@@ -95,37 +94,4 @@ func _text_tests() -> void:
 
 
 func _icon_tests() -> void:
-	var main := Image.load_from_file(AndroidIcons.MAIN)
-	_check.call(main != null and main.get_size() == Vector2i(192, 192) and main.detect_alpha() == Image.ALPHA_NONE,
-			"legacy icon is an opaque 192 px square")
-	_check.call(main != null and main.get_data() == AndroidIcons.legacy().get_data(), "legacy icon is up to date with icon.svg")
-	var bg := Image.load_from_file(AndroidIcons.BACKGROUND)
-	var bg_ok := bg != null and bg.get_size() == Vector2i(432, 432) and bg.detect_alpha() == Image.ALPHA_NONE
-	_check.call(bg_ok and bg.get_data() == AndroidIcons.background().get_data(),
-			"adaptive background is a plain 432 px #1B1F26 square")
-	var fg := Image.load_from_file(AndroidIcons.FOREGROUND)
-	_check.call(fg != null and fg.get_size() == Vector2i(432, 432) and fg.get_pixel(0, 0).a == 0.0,
-			"adaptive foreground is 432 px with a transparent edge")
-	_check.call(fg != null and fg.get_data() == AndroidIcons.foreground().get_data(),
-			"adaptive foreground is up to date with icon.svg")
-	if fg != null:
-		_check.call(_inside_safe_circle(fg), "adaptive foreground art stays inside the 66 dp safe circle")
-		_check.call(_drawn_share(fg) > 0.02, "adaptive foreground is not empty")
-
-
-func _drawn_share(img: Image) -> float:
-	var n := 0
-	for y in img.get_height():
-		for x in img.get_width():
-			if img.get_pixel(x, y).a > 0.0:
-				n += 1
-	return float(n) / (img.get_width() * img.get_height())
-
-
-func _inside_safe_circle(img: Image) -> bool:
-	var c := Vector2(img.get_width(), img.get_height()) / 2.0
-	for y in img.get_height():
-		for x in img.get_width():
-			if img.get_pixel(x, y).a > 0.0 and Vector2(x + 0.5, y + 0.5).distance_to(c) > SAFE_RADIUS:
-				return false
-	return true
+	Checks.icons_android(_check, AndroidIcons)

@@ -436,7 +436,9 @@ func _screen_flow() -> void:
 	_check.call(a.count() == 0 and a.moves_made == 1 and m.counter.text.ends_with(": 0"), "screen: undo lowers the counter, moves_made stays")
 	_check.call(m.message.text == "", "screen: hint is gone after the first move (moves_made > 0)")
 	m._on_move(junk)
-	m._on_move(p.path[0])
+	# the practice puzzle is random: take a move that is legal after the junk move
+	var after := b.legal_moves(a.state)
+	m._on_move(after[0] if not after.is_empty() else p.path[0])
 	m._on_restart()
 	_check.call(a.count() == 0 and a.state == b.start and m.counter.text.ends_with(": 0"), "screen: restart sets the counter to 0 and the start position")
 	_check.call(a.record.ends_with("r") and a.moves_made == 3, "screen: record keeps the restart, moves_made counts everything")

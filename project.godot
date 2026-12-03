@@ -11,7 +11,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 run/main_scene="res://ui/main.tscn"
 config/icon="res://icon.svg"
 boot_splash/show_image=false
-boot_splash/bg_color=Color(0.106, 0.122, 0.149, 1)
+boot_splash/bg_color=Color(0.4784, 0.3216, 0.1882, 1)
 
 [display]
 
@@ -32,4 +32,4 @@ gdscript/warnings/integer_division=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-environment/defaults/default_clear_color=Color(0.106, 0.122, 0.149, 1)
+environment/defaults/default_clear_color=Color(0.4784, 0.3216, 0.1882, 1)
